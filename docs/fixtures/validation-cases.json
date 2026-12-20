@@ -1,0 +1,288 @@
+{
+  "valid": [
+    {
+      "name": "Caso estándar CC",
+      "data": {
+        "nombre": "María José Peña-O'Connor",
+        "celular": "3001234567",
+        "correo": "Maria.Pena@Example.COM",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "1144098765",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Se observa una quema de residuos plásticos cerca del humedal desde temprano.",
+        "direccion": "Calle 15 # 4-23",
+        "barrio": "Belalcázar",
+        "duracion": "HOY",
+        "duracionDetalle": "Desde las 6:00 am",
+        "consentimiento": true,
+        "turnstileToken": "token-valido-123"
+      },
+      "expected": {
+        "celular": "3001234567",
+        "correo": "maria.pena@example.com"
+      }
+    },
+    {
+      "name": "Celular con +57 y PASAPORTE alfanumérico",
+      "data": {
+        "nombre": "Juan Carlos Pérez",
+        "celular": "+573159876543",
+        "correo": "juan@correo.co",
+        "tipoDocumento": "PASAPORTE",
+        "numeroDocumento": "AB123456",
+        "tipoAlerta": "VERTIMIENTO",
+        "descripcion": "Vertimiento de aguas residuales con espuma blanca en el canal principal.",
+        "direccion": "Carrera 8 # 10-45",
+        "barrio": "Estancia",
+        "duracion": "VARIOS_DIAS",
+        "consentimiento": true,
+        "turnstileToken": "token-valido-456"
+      },
+      "expected": {
+        "celular": "3159876543",
+        "correo": "juan@correo.co"
+      }
+    },
+    {
+      "name": "Celular con prefijo 57 y TI de 11 dígitos",
+      "data": {
+        "nombre": "Ana Sofía Gómez",
+        "celular": "573201112233",
+        "correo": "ana.gomez@mail.com",
+        "tipoDocumento": "TI",
+        "numeroDocumento": "10061234567",
+        "tipoAlerta": "RUIDO",
+        "descripcion": "Ruido excesivo proveniente de planta industrial durante toda la madrugada.",
+        "direccion": "Avenida 3N # 22-10",
+        "barrio": "Las Vegas",
+        "duracion": "SEMANAS",
+        "duracionDetalle": "",
+        "consentimiento": true,
+        "turnstileToken": "token-valido-789"
+      },
+      "expected": {
+        "celular": "3201112233",
+        "correo": "ana.gomez@mail.com"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "Nombre muy corto",
+      "field": "nombre",
+      "data": {
+        "nombre": "Ab",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "Nombre con números",
+      "field": "nombre",
+      "data": {
+        "nombre": "Carlos 123",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "Celular no empieza por 3",
+      "field": "celular",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "2001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "Celular longitud incorrecta",
+      "field": "celular",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "30012345",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "Correo inválido",
+      "field": "correo",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "3001234567",
+        "correo": "correo-invalido",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "CC con menos de 6 dígitos",
+      "field": "numeroDocumento",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "TI con 9 dígitos (fuera de rango 10-11)",
+      "field": "numeroDocumento",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "TI",
+        "numeroDocumento": "123456789",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "CC con letras",
+      "field": "numeroDocumento",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345ABC",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "Descripción muy corta (< 20)",
+      "field": "descripcion",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Muy corta",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "Dirección muy corta (< 5)",
+      "field": "direccion",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Cll1",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "Barrio muy corto (< 3)",
+      "field": "barrio",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "El",
+        "duracion": "HOY",
+        "consentimiento": true,
+        "turnstileToken": "token"
+      }
+    },
+    {
+      "name": "Consentimiento no marcado",
+      "field": "consentimiento",
+      "data": {
+        "nombre": "Carlos Pérez",
+        "celular": "3001234567",
+        "correo": "test@example.com",
+        "tipoDocumento": "CC",
+        "numeroDocumento": "12345678",
+        "tipoAlerta": "QUEMA",
+        "descripcion": "Descripción suficientemente larga para pasar la validación mínima.",
+        "direccion": "Calle 10 # 5-10",
+        "barrio": "Centro",
+        "duracion": "HOY",
+        "consentimiento": false,
+        "turnstileToken": "token"
+      }
+    }
+  ]
+}
+

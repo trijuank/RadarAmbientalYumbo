@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum TipoDocumento {
+  CC
+  CE
+  TI
+  PPT
+  PEP
+  PASAPORTE
+}
+
+enum TipoAlerta {
+  QUEMA
+  VERTIMIENTO
+  RUIDO
+  OLORES
+  RESIDUOS
+  TALA
+  OTRO
+}
+
+enum Duracion {
+  MENOS_1_HORA
+  HOY
+  VARIOS_DIAS
+  SEMANAS
+  MAS_1_MES
+}
+
+enum EstadoReporte {
+  NUEVO
+  EN_REVISION
+  ATENDIDO
+}
+
+enum EstadoCorreo {
+  PENDIENTE
+  ENVIADO
+  FALLIDO
+}
+
+// Un contador por año: permite el consecutivo que reinicia cada 1 de enero
+model Counter {
+  year  Int @id
+  value Int @default(0)
+}
+
+model Report {
+  id                  String        @id @default(uuid())
+  anio                Int
+  consecutivo         Int
+  code                String        @unique
+  nombre              String
+  celular             String
+  correo              String
+  tipoDocumento       TipoDocumento
+  numeroDocumento     String
+  tipoAlerta          TipoAlerta
+  descripcion         String
+  direccion           String
+  barrio              String
+  duracion            Duracion
+  duracionDetalle     String?
+  latitud             Float?
+  longitud            Float?
+  estado              EstadoReporte @default(NUEVO)
+  consentimientoAt    DateTime
+  politicaVersion     String
+  correoAdminEstado   EstadoCorreo  @default(PENDIENTE)
+  correoUsuarioEstado EstadoCorreo  @default(PENDIENTE)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@unique([anio, consecutivo])
+  @@index([createdAt])
+  @@index([barrio])
+  @@index([tipoAlerta])
+  @@index([estado])
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
