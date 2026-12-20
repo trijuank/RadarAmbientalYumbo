@@ -73,3 +73,46 @@ Con `MAIL_DISABLED=true`, el reporte se guarda normalmente, la API responde `201
    - Al ciudadano (`correo` del reporte) con su radicado, resumen y `replyTo` del administrador.
 5. En la BD, ambos campos `correoAdminEstado` y `correoUsuarioEstado` deben quedar en `ENVIADO` (o `FALLIDO` si Brevo rechaza o hay timeout, sin perder el reporte).
 
+## Endpoints de autenticación y administración (Fase 3)
+
+### 1. Crear o restablecer el usuario administrador (Seed)
+Configura `ADMIN_SEED_EMAIL` y `ADMIN_SEED_PASSWORD` en `backend/.env` y ejecuta:
+```powershell
+npm.cmd run seed
+```
+Si el administrador ya existe, actualiza su `passwordHash` con bcrypt (cost 12).
+
+### 2. Iniciar sesión (`POST /api/auth/login`)
+Rate limit: 10 intentos por 15 minutos por IP.
+```powershell
+$body = @{ email = "admin@ejemplo.com"; password = "TuPasswordSegura" } | ConvertTo-Json
+$login = Invoke-RestMethod -Uri "http://localhost:4000/api/auth/login" -Method Post -ContentType "application/json" -Body $body
+$token = $login.token
+```
+
+### 3. Listar reportes con filtros (`GET /api/admin/reports`)
+Requiere header `Authorization: Bearer <token>`.
+Filtros opcionales: `q`, `barrio`, `tipoAlerta`, `estado`, `desde` (`YYYY-MM-DD`), `hasta` (`YYYY-MM-DD`, inclusivo en `America/Bogota`), `page` (por defecto `1`), `pageSize` (por defecto `20`, máximo `50`).
+```powershell
+$headers = @{ Authorization = "Bearer $token" }
+Invoke-RestMethod -Uri "http://localhost:4000/api/admin/reports?estado=NUEVO&desde=2026-12-01&hasta=2026-12-31&page=1&pageSize=20" -Headers $headers
+```
+
+### 4. Exportar CSV (`GET /api/admin/reports/export`)
+Devuelve CSV UTF-8 con BOM, los mismos filtros, máximo 5000 filas y protección contra inyección de fórmulas.
+```powershell
+Invoke-WebRequest -Uri "http://localhost:4000/api/admin/reports/export?estado=NUEVO" -Headers $headers -OutFile "reportes-yumbo.csv"
+```
+
+### 5. Ver detalle (`GET /api/admin/reports/:id`)
+```powershell
+Invoke-RestMethod -Uri "http://localhost:4000/api/admin/reports/REEMPLAZA_CON_ID" -Headers $headers
+```
+
+### 6. Cambiar estado (`PATCH /api/admin/reports/:id/status`)
+Estados permitidos: `NUEVO`, `EN_REVISION`, `ATENDIDO`.
+```powershell
+$statusBody = @{ estado = "EN_REVISION" } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:4000/api/admin/reports/REEMPLAZA_CON_ID/status" -Method Patch -Headers $headers -ContentType "application/json" -Body $statusBody
+```
+

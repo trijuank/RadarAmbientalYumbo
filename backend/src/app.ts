@@ -3,6 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import healthRouter from './routes/health';
 import reportsRouter from './routes/reports';
+import authRouter from './routes/auth';
+import adminRouter from './routes/admin';
 import { errorHandler, AppError } from './middleware/errorHandler';
 
 export function createApp() {
@@ -37,6 +39,8 @@ export function createApp() {
 
   app.use('/api', healthRouter);
   app.use('/api', reportsRouter);
+  app.use('/api', authRouter);
+  app.use('/api', adminRouter);
 
   app.use(errorHandler);
 

@@ -15,3 +15,18 @@ export const reportRateLimiter = rateLimit({
   },
 });
 
+export const loginRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).json({
+      error: {
+        code: 'RATE_LIMIT_EXCEEDED',
+        message: 'Demasiados intentos de inicio de sesión. Por favor intenta de nuevo en 15 minutos.',
+      },
+    });
+  },
+});
+
