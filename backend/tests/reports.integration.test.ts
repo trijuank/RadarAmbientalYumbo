@@ -4,10 +4,14 @@ import { createApp } from '../src/app';
 import * as turnstileService from '../src/services/turnstileService';
 
 let counterValue = 0;
+const reportUpdateMock = vi.fn().mockResolvedValue({});
 
 vi.mock('../src/lib/prisma', () => ({
   prisma: {
     $queryRaw: vi.fn().mockResolvedValue([{ '?column?': 1 }]),
+    report: {
+      update: (...args: unknown[]) => reportUpdateMock(...args),
+    },
     $transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) => {
       const tx = {
         counter: {
@@ -49,6 +53,8 @@ const validPayload = {
 describe('API /api/health y /api/reports', () => {
   beforeEach(() => {
     counterValue = 0;
+    reportUpdateMock.mockClear();
+    process.env.MAIL_DISABLED = 'true';
     vi.restoreAllMocks();
   });
 
@@ -111,6 +117,36 @@ describe('API /api/health y /api/reports', () => {
     const sixth = await request(app).post('/api/reports').set('X-Forwarded-For', ip).send(validPayload);
     expect(sixth.status).toBe(429);
     expect(sixth.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
+  });
+
+  it('POST /api/reports responde 201, guarda el reporte y marca correos FALLIDO si Brevo falla o hace timeout', async () => {
+    vi.spyOn(turnstileService, 'verifyTurnstileToken').mockResolvedValue(true);
+    process.env.MAIL_DISABLED = 'false';
+    process.env.BREVO_API_KEY = 'test-api-key';
+    process.env.MAIL_FROM_EMAIL = 'remitente@example.com';
+    process.env.MAIL_FROM_NAME = 'Alertas Ambientales Yumbo';
+    process.env.ADMIN_NOTIFY_EMAIL = 'admin@example.com';
+
+    const abortError = new Error('The operation was aborted.');
+    abortError.name = 'AbortError';
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(abortError);
+
+    const app = createApp();
+    const res = await request(app)
+      .post('/api/reports')
+      .set('X-Forwarded-For', '10.10.10.99')
+      .send(validPayload);
+
+    expect(res.status).toBe(201);
+    expect(res.body.code).toMatch(/^YUM-\d{4}-0001$/);
+    expect(counterValue).toBe(1);
+    expect(reportUpdateMock).toHaveBeenCalledWith({
+      where: { id: 'uuid-1' },
+      data: {
+        correoAdminEstado: 'FALLIDO',
+        correoUsuarioEstado: 'FALLIDO',
+      },
+    });
   });
 });
 

@@ -4,6 +4,8 @@ import { reportSchema } from '../schemas/reportSchema';
 import { verifyTurnstileToken } from '../services/turnstileService';
 import { createReport } from '../services/reportService';
 import { notificationService } from '../services/notificationService';
+import { isMailDisabled } from '../services/mailService';
+import { prisma } from '../lib/prisma';
 import { AppError } from '../middleware/errorHandler';
 
 const router = Router();
@@ -41,8 +43,21 @@ router.post('/reports', reportRateLimiter, async (req: Request, res: Response, n
     // 4. Guardar reporte en BD dentro de transacción
     const report = await createReport(parsed.data);
 
-    // 5. Notificación (vacía en Fase 1)
-    await notificationService.notifyNewReport(report);
+    // 5. Notificaciones por correo (en paralelo con Promise.allSettled; no lanza)
+    if (!isMailDisabled()) {
+      const notifyResult = await notificationService.notifyNewReport(report);
+      try {
+        await prisma.report.update({
+          where: { id: report.id },
+          data: {
+            correoAdminEstado: notifyResult.admin.success ? 'ENVIADO' : 'FALLIDO',
+            correoUsuarioEstado: notifyResult.citizen?.success ? 'ENVIADO' : 'FALLIDO',
+          },
+        });
+      } catch {
+        console.error(`[reports] No se pudo actualizar estado de correo (radicado ${report.code})`);
+      }
+    }
 
     res.status(201).json({ code: report.code });
   } catch (err) {
