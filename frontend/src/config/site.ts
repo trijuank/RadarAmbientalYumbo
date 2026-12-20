@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: 'Radar Ambiental Yumbo',
   shortName: 'Radar Ambiental',
-  tagline: 'Iniciativa ciudadana para proteger el ambiente en Yumbo, Valle del Cauca.',
+  tagline: 'Una iniciativa para hacer control social, seguimiento y veeduría a los asuntos medioambientales del municipio de Yumbo',
   logos: {
     principal: {
       src: '/logos/logo-principal.png',
@@ -13,11 +13,11 @@ export const siteConfig = {
     },
   },
   home: {
-    badge: 'Participación ciudadana · Yumbo',
+    badge: 'RADAR AMBIENTAL JUVENIL',
     title: 'Reporta alertas ambientales en tu barrio',
     subtitle:
       'Ayúdanos a visibilizar y dar seguimiento a situaciones que afectan el aire, el agua, el suelo y la tranquilidad de nuestra comunidad.',
-    videoTitle: '¿Por qué es importante reportar los impactos ambientales?',
+    videoTitle: '¡JUNTOS CUIDAMOS NUESTRO MUNICIPIO!',
     videoUrl:
       import.meta.env.VITE_VIDEO_URL ||
       'https://www.youtube-nocookie.com/embed/ID_DEL_VIDEO',
@@ -33,10 +33,10 @@ export const siteConfig = {
   contact: {
     organization: 'Iniciativa Radar Ambiental Yumbo',
     address: 'Yumbo, Valle del Cauca, Colombia',
-    email: 'contacto@alertasyumbo-placeholder.org',
-    habeasDataEmail: 'datos@alertasyumbo-placeholder.org',
-    phone: '+57 300 000 0000',
-    schedule: 'Lunes a viernes, 8:00 a. m. – 5:00 p. m.',
+    email: 'juventudsinfronterasco@gmail.com',
+    habeasDataEmail: 'juventudsinfronterasco@gmail.com',
+    phone: '+57 310 720 1496',
+    schedule: '#AlertaPorMiAmbiente2026',
   },
   politicaVersion: '1.0',
 };
