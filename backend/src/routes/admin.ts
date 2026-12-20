@@ -59,7 +59,8 @@ router.get('/admin/reports/export', async (req: Request, res: Response, next: Ne
 router.get('/admin/reports/:id', async (req: Request, res: Response, next: NextFunction) => {
   const reportId = typeof req.params.id === 'string' ? req.params.id : '';
   if (!reportId) {
-    return res.status(400).json({ error: 'ID de reporte inválido' });
+    next(new AppError(400, 'INVALID_ID', 'ID de reporte inválido.'));
+    return;
   }
 
   try {
@@ -79,7 +80,8 @@ router.get('/admin/reports/:id', async (req: Request, res: Response, next: NextF
 router.patch('/admin/reports/:id/status', async (req: Request, res: Response, next: NextFunction) => {
   const reportId = typeof req.params.id === 'string' ? req.params.id : '';
   if (!reportId) {
-    return res.status(400).json({ error: 'ID de reporte inválido' });
+    next(new AppError(400, 'INVALID_ID', 'ID de reporte inválido.'));
+    return;
   }
 
   try {

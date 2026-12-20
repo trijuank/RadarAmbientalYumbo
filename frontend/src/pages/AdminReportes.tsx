@@ -27,6 +27,7 @@ import {
   getAdminEmail,
 } from '../lib/adminAuth';
 import { TIPO_ALERTA_LABELS, TIPOS_ALERTA, TipoAlerta } from '../lib/schemas';
+import { BARRIOS_YUMBO } from '../config/barrios';
 
 const PAGE_SIZE = 20;
 
@@ -260,14 +261,22 @@ export function AdminReportes() {
             <label htmlFor="filtro-barrio" className="block text-xs font-semibold text-slate-700">
               Barrio
             </label>
-            <input
+            <select
               id="filtro-barrio"
-              type="text"
               value={barrioInput}
               onChange={(e) => setBarrioInput(e.target.value)}
-              placeholder="Ej. Bellavista"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
-            />
+              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+            >
+              <option value="">Todos</option>
+              {barrioInput && !(BARRIOS_YUMBO as readonly string[]).includes(barrioInput) && (
+                <option value={barrioInput}>{barrioInput}</option>
+              )}
+              {BARRIOS_YUMBO.map((barrio) => (
+                <option key={barrio} value={barrio}>
+                  {barrio}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>

@@ -1,15 +1,15 @@
 export const siteConfig = {
-  name: 'Alertas Ambientales Yumbo',
-  shortName: 'Alertas Yumbo',
+  name: 'Radar Ambiental Yumbo',
+  shortName: 'Radar Ambiental',
   tagline: 'Iniciativa ciudadana para proteger el ambiente en Yumbo, Valle del Cauca.',
   logos: {
     principal: {
-      src: '/logos/logo-principal.svg',
-      alt: 'Logo Alertas Ambientales Yumbo',
+      src: '/logos/logo-principal.png',
+      alt: 'Logo Radar Ambiental',
     },
     aliado: {
-      src: '/logos/logo-aliado.svg',
-      alt: 'Logo organización aliada (placeholder)',
+      src: '/logos/logo-aliado.png',
+      alt: 'Logo organización aliada',
     },
   },
   home: {
@@ -31,11 +31,11 @@ export const siteConfig = {
     ctaLabel: 'Hacer un reporte',
   },
   contact: {
-    organization: 'Iniciativa Alertas Ambientales Yumbo (placeholder)',
+    organization: 'Iniciativa Radar Ambiental Yumbo',
     address: 'Yumbo, Valle del Cauca, Colombia',
     email: 'contacto@alertasyumbo-placeholder.org',
     habeasDataEmail: 'datos@alertasyumbo-placeholder.org',
-    phone: '+57 300 000 0000 (placeholder)',
+    phone: '+57 300 000 0000',
     schedule: 'Lunes a viernes, 8:00 a. m. – 5:00 p. m.',
   },
   politicaVersion: '1.0',

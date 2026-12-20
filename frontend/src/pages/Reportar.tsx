@@ -15,6 +15,7 @@ import {
   type ReportSubmitPayload,
 } from '../lib/schemas';
 import { ApiError, createReport } from '../lib/api';
+import { BARRIOS_YUMBO } from '../config/barrios';
 import { TurnstileWidget } from '../components/TurnstileWidget';
 
 const TURNSTILE_SITE_KEY =
@@ -34,6 +35,16 @@ export function Reportar() {
   const [createdCode, setCreatedCode] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(REDIRECT_SECONDS);
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+  const [detalleFecha, setDetalleFecha] = useState('');
+  const [detalleHora, setDetalleHora] = useState('');
+
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate()
+  ).padStart(2, '0')}`;
+  const nowTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(
+    now.getMinutes()
+  ).padStart(2, '0')}`;
 
   const {
     register,
@@ -79,6 +90,13 @@ export function Reportar() {
 
     return () => window.clearTimeout(timer);
   }, [createdCode, secondsLeft, navigate]);
+
+  const syncDuracionDetalle = (fecha: string, hora: string) => {
+    const parts: string[] = [];
+    if (fecha) parts.push(`Fecha: ${fecha}`);
+    if (hora) parts.push(`Hora: ${hora}`);
+    setValue('duracionDetalle', parts.join(' - '), { shouldValidate: true });
+  };
 
   const resetTurnstile = () => {
     setValue('turnstileToken', '', { shouldValidate: false });
@@ -390,15 +408,20 @@ export function Reportar() {
               <label htmlFor="barrio" className="block text-sm font-medium text-slate-800">
                 Barrio o sector <span className="text-red-600">*</span>
               </label>
-              <input
+              <select
                 id="barrio"
-                type="text"
-                placeholder="Ej. Belalcázar"
                 aria-invalid={Boolean(errors.barrio)}
                 aria-describedby={errors.barrio ? 'barrio-error' : undefined}
                 className={`${inputBaseClass} ${errors.barrio ? inputErrorClass : ''}`}
                 {...register('barrio')}
-              />
+              >
+                <option value="">Selecciona un barrio o sector</option>
+                {BARRIOS_YUMBO.map((barrio) => (
+                  <option key={barrio} value={barrio}>
+                    {barrio}
+                  </option>
+                ))}
+              </select>
               {errors.barrio && (
                 <p id="barrio-error" className="mt-1 text-xs font-medium text-red-600">
                   {errors.barrio.message}
@@ -433,18 +456,46 @@ export function Reportar() {
             </div>
 
             <div>
-              <label htmlFor="duracionDetalle" className="block text-sm font-medium text-slate-800">
-                Detalle de tiempo <span className="text-xs font-normal text-slate-500">(opcional)</span>
+              <label htmlFor="duracionFecha" className="block text-sm font-medium text-slate-800">
+                Fecha y hora aproximada{' '}
+                <span className="text-xs font-normal text-slate-500">(opcional)</span>
               </label>
-              <input
-                id="duracionDetalle"
-                type="text"
-                placeholder="Ej. Desde las 6:00 a. m."
-                aria-invalid={Boolean(errors.duracionDetalle)}
-                aria-describedby={errors.duracionDetalle ? 'duracionDetalle-error' : undefined}
-                className={`${inputBaseClass} ${errors.duracionDetalle ? inputErrorClass : ''}`}
-                {...register('duracionDetalle')}
-              />
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
+                <input
+                  id="duracionFecha"
+                  type="date"
+                  max={todayStr}
+                  value={detalleFecha}
+                  onChange={(e) => {
+                    const nextFecha = e.target.value;
+                    setDetalleFecha(nextFecha);
+                    syncDuracionDetalle(nextFecha, detalleHora);
+                  }}
+                  aria-label="Fecha aproximada del incidente"
+                  aria-invalid={Boolean(errors.duracionDetalle)}
+                  aria-describedby={errors.duracionDetalle ? 'duracionDetalle-error' : undefined}
+                  className={`block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-river-600 focus:outline-none focus:ring-2 focus:ring-river-600/20 disabled:bg-slate-100 ${
+                    errors.duracionDetalle ? inputErrorClass : ''
+                  }`}
+                />
+                <input
+                  id="duracionHora"
+                  type="time"
+                  max={detalleFecha === todayStr ? nowTimeStr : undefined}
+                  value={detalleHora}
+                  onChange={(e) => {
+                    const nextHora = e.target.value;
+                    setDetalleHora(nextHora);
+                    syncDuracionDetalle(detalleFecha, nextHora);
+                  }}
+                  aria-label="Hora aproximada del incidente"
+                  aria-invalid={Boolean(errors.duracionDetalle)}
+                  aria-describedby={errors.duracionDetalle ? 'duracionDetalle-error' : undefined}
+                  className={`block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-river-600 focus:outline-none focus:ring-2 focus:ring-river-600/20 disabled:bg-slate-100 ${
+                    errors.duracionDetalle ? inputErrorClass : ''
+                  }`}
+                />
+              </div>
               {errors.duracionDetalle && (
                 <p id="duracionDetalle-error" className="mt-1 text-xs font-medium text-red-600">
                   {errors.duracionDetalle.message}

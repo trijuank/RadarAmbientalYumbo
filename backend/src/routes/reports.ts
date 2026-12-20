@@ -13,7 +13,10 @@ const router = Router();
 // Orden obligatorio: rate limit -> honeypot -> Zod -> Turnstile -> guardar
 router.post('/reports', reportRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const body = req.body as Record<string, unknown>;
+    const body =
+      req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+        ? (req.body as Record<string, unknown>)
+        : {};
 
     // 1. Honeypot: si trae valor, responder 400 genérico y no guardar
     if (typeof body.website === 'string' && body.website.trim().length > 0) {

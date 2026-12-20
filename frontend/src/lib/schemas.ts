@@ -100,9 +100,9 @@ export const reportSchema = z
       .max(150, 'La dirección no puede superar los 150 caracteres'),
 
     barrio: z
-      .string({ required_error: 'El barrio es obligatorio' })
+      .string({ required_error: 'Debes seleccionar un barrio de la lista.' })
       .trim()
-      .min(3, 'El barrio debe tener al menos 3 caracteres')
+      .min(3, 'Debes seleccionar un barrio de la lista.')
       .max(80, 'El barrio no puede superar los 80 caracteres'),
 
     duracion: z.enum(DURACIONES, {
